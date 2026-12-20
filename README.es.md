@@ -40,3 +40,15 @@ node cli.mjs check --dir locales --base en --format github           # anotacion
 Los problemas se agrupan por archivo: claves ausentes, claves sobrantes y marcadores que no coinciden (con lo esperado y lo encontrado). Opciones: `--format text|json|github`, `--check-empty`, `--ignore-extra`. Códigos de salida: `0` sin problemas, `1` con problemas, `2` archivo ilegible o inválido. Se comprueban claves y marcadores, no la calidad de la traducción. Todas las opciones: `node cli.mjs help`.
 
 </details>
+
+<details>
+<summary>Mantenimiento</summary>
+
+```sh
+npm run clean         # lista lo que se puede borrar (node_modules, logs, archivos del sistema); no borra nada
+npm run clean:apply   # lo borra; los archivos rastreados por git nunca se eliminan
+```
+
+También: `make clean` y `make clean-apply`. `node scripts/clean.mjs --runtime` trata además `runtime/` como basura. Es autónomo: no usa archivos fuera de esta carpeta.
+
+</details>

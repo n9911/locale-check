@@ -40,3 +40,15 @@ node cli.mjs check --dir locales --base en --format github           # CI annota
 Problems are grouped per file: missing keys, extra keys, placeholder mismatches (with expected and found). Options: `--format text|json|github`, `--check-empty`, `--ignore-extra`. Exit codes: `0` clean, `1` problems, `2` unreadable or invalid file. This checks keys and placeholders, not translation quality. `node cli.mjs help` shows all options.
 
 </details>
+
+<details>
+<summary>Maintenance</summary>
+
+```sh
+npm run clean         # list regenerable junk (node_modules, logs, OS files); deletes nothing
+npm run clean:apply   # delete it; files tracked by git are never removed
+```
+
+Also available as `make clean` and `make clean-apply`. `node scripts/clean.mjs --runtime` additionally treats `runtime/` as junk. Self-contained: no files outside this folder are used.
+
+</details>

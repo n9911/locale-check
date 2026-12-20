@@ -7,7 +7,8 @@ import path from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {parseArgs} from 'node:util';
 
-export const JUNK_DIRS = ['node_modules', 'runtime', 'coverage', '.cache', 'tmp'];
+export const JUNK_DIRS = ['node_modules', 'coverage', '.cache', 'tmp'];
+export const RUNTIME_DIRS = ['runtime']; // may hold local app data, so it is opt-in (--runtime)
 export const JUNK_FILES = ['.DS_Store', 'Thumbs.db', 'npm-debug.log', '*.log', '*.tmp'];
 export const FOLDER_ICON_FILES = ['desktop.ini', '.folder-icon-backup.json'];
 
@@ -21,8 +22,9 @@ function trackedFiles(root) {
 }
 
 /** Finds junk files below `root`. Returns {remove, keptTracked, skippedLinks, directories}. */
-export async function findJunk(root, {folderIcons = false} = {}) {
+export async function findJunk(root, {folderIcons = false, runtime = false} = {}) {
   const tracked = trackedFiles(root);
+  const junkDirs = [...JUNK_DIRS, ...(runtime ? RUNTIME_DIRS : [])];
   const filePatterns = [...JUNK_FILES, ...(folderIcons ? FOLDER_ICON_FILES : [])].map(toRegExp);
   const result = {remove: [], keptTracked: [], skippedLinks: [], directories: []};
   async function collect(directory, relative, insideJunk) {
@@ -31,9 +33,9 @@ export async function findJunk(root, {folderIcons = false} = {}) {
       const absolute = path.join(directory, name);
       const rel = relative ? relative + '/' + name : name;
       const info = await lstat(absolute);
-      if (info.isSymbolicLink()) { if (insideJunk || JUNK_DIRS.includes(name)) result.skippedLinks.push(rel); continue; }
+      if (info.isSymbolicLink()) { if (insideJunk || junkDirs.includes(name)) result.skippedLinks.push(rel); continue; }
       if (info.isDirectory()) {
-        const junkDir = insideJunk || JUNK_DIRS.includes(name);
+        const junkDir = insideJunk || junkDirs.includes(name);
         if (junkDir && !insideJunk) result.directories.push(rel);
         await collect(absolute, rel, junkDir);
       } else if (info.isFile() && (insideJunk || filePatterns.some(re => re.test(name)))) {
@@ -62,13 +64,13 @@ export async function applyCleanup(root, found) {
 const formatBytes = n => n < 1024 ? n + ' B' : n < 1024 ** 2 ? (n / 1024).toFixed(1) + ' KiB' : (n / 1024 ** 2).toFixed(1) + ' MiB';
 
 async function main() {
-  const {values} = parseArgs({options: {apply: {type: 'boolean'}, 'folder-icons': {type: 'boolean'}, help: {type: 'boolean', short: 'h'}}});
+  const {values} = parseArgs({options: {apply: {type: 'boolean'}, runtime: {type: 'boolean'}, 'folder-icons': {type: 'boolean'}, help: {type: 'boolean', short: 'h'}}});
   if (values.help) {
-    console.log('Usage: node scripts/clean.mjs [--apply] [--folder-icons]\n  (no flags)      list what would be removed; deletes nothing\n  --apply         actually delete the listed files\n  --folder-icons  also treat desktop.ini and .folder-icon-backup.json as junk (resets the custom folder icon)\nRemoves only: ' + [...JUNK_DIRS.map(d => d + '/'), ...JUNK_FILES].join(', ') + '. Git-tracked files are never removed.');
+    console.log('Usage: node scripts/clean.mjs [--apply] [--runtime] [--folder-icons]\n  (no flags)      list what would be removed; deletes nothing\n  --apply         actually delete the listed files\n  --runtime       also treat runtime/ as junk (it may hold local app data)\n  --folder-icons  also treat desktop.ini and .folder-icon-backup.json as junk (resets the custom folder icon)\nRemoves only: ' + [...JUNK_DIRS.map(d => d + '/'), ...JUNK_FILES].join(', ') + '. Git-tracked files are never removed.');
     return;
   }
   const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-  const found = await findJunk(root, {folderIcons: values['folder-icons']});
+  const found = await findJunk(root, {folderIcons: values['folder-icons'], runtime: values.runtime});
   const total = found.remove.reduce((sum, f) => sum + f.bytes, 0);
   for (const file of found.remove) console.log((values.apply ? 'removed  ' : 'would remove  ') + file.path);
   for (const file of found.keptTracked) console.log('kept (tracked by git)  ' + file);
