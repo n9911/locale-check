@@ -1,11 +1,17 @@
 {
   "name": "locale-check",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "private": true,
   "type": "module",
+  "bin": {
+    "locale-check": "./cli.mjs"
+  },
   "scripts": {
     "start": "node server.mjs",
-    "test": "node --test tests/*.test.mjs"
+    "test": "node --test tests/*.test.mjs",
+    "check": "node cli.mjs check",
+    "clean": "node scripts/clean.mjs",
+    "clean:apply": "node scripts/clean.mjs --apply"
   },
   "engines": {
     "node": ">=22"

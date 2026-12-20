@@ -25,3 +25,18 @@ macOS / Linux: `sh start.sh`
 [Open the app](http://127.0.0.1:8835/).
 
 </details>
+
+<details>
+<summary>Command line</summary>
+
+For scripts and CI. Uses the same rules as the browser tool; reads files only.
+
+```sh
+node cli.mjs check locales/en.json locales/fr.json locales/de.json   # compare translations with a source file
+node cli.mjs check --dir locales --base en                           # compare every other *.json in the folder
+node cli.mjs check --dir locales --base en --format github           # CI annotations (::error file=...)
+```
+
+Problems are grouped per file: missing keys, extra keys, placeholder mismatches (with expected and found). Options: `--format text|json|github`, `--check-empty`, `--ignore-extra`. Exit codes: `0` clean, `1` problems, `2` unreadable or invalid file. This checks keys and placeholders, not translation quality. `node cli.mjs help` shows all options.
+
+</details>

@@ -25,3 +25,18 @@ macOS / Linux: `sh start.sh`
 [Открыть приложение](http://127.0.0.1:8835/).
 
 </details>
+
+<details>
+<summary>Командная строка</summary>
+
+Для скриптов и CI. Те же правила, что в браузере; файлы только читаются.
+
+```sh
+node cli.mjs check locales/en.json locales/fr.json locales/de.json   # сверить переводы с исходным файлом
+node cli.mjs check --dir locales --base en                           # сверить все остальные *.json в папке
+node cli.mjs check --dir locales --base en --format github           # аннотации для CI (::error file=...)
+```
+
+Проблемы сгруппированы по файлам: нет ключа, лишний ключ, несовпадение плейсхолдеров (с ожидаемыми и найденными). Параметры: `--format text|json|github`, `--check-empty`, `--ignore-extra`. Коды выхода: `0` — всё в порядке, `1` — есть проблемы, `2` — файл не читается или некорректен. Проверяются ключи и плейсхолдеры, а не качество перевода. Все параметры: `node cli.mjs help`.
+
+</details>

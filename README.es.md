@@ -25,3 +25,18 @@ macOS / Linux: `sh start.sh`
 [Abrir la aplicación](http://127.0.0.1:8835/).
 
 </details>
+
+<details>
+<summary>Línea de comandos</summary>
+
+Para scripts y CI. Mismas reglas que la herramienta del navegador; solo lee archivos.
+
+```sh
+node cli.mjs check locales/en.json locales/fr.json locales/de.json   # compara traducciones con el archivo fuente
+node cli.mjs check --dir locales --base en                           # compara el resto de *.json de la carpeta
+node cli.mjs check --dir locales --base en --format github           # anotaciones para CI (::error file=...)
+```
+
+Los problemas se agrupan por archivo: claves ausentes, claves sobrantes y marcadores que no coinciden (con lo esperado y lo encontrado). Opciones: `--format text|json|github`, `--check-empty`, `--ignore-extra`. Códigos de salida: `0` sin problemas, `1` con problemas, `2` archivo ilegible o inválido. Se comprueban claves y marcadores, no la calidad de la traducción. Todas las opciones: `node cli.mjs help`.
+
+</details>
